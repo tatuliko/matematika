@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ზომების ექსპედიცია — სიგრძის ერთეულები (IV კლასი)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Georgian', sans-serif;
+      background-color: #f0f7ff;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      user-select: none;
+    }
+
+    /* Custom Animations */
+    @keyframes bounceIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      60% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .animate-bounce-in {
+      animation: bounceIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    /* Custom Range Slider */
+    input[type=range].ruler-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range].ruler-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 4px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    input[type=range].ruler-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Hide number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-600 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 bg-amber-400 text-indigo-950 rounded-2xl flex items-center justify-center shadow-md font-black text-2xl transform -rotate-3">
+          📏
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black tracking-tight leading-tight">ზომების ექსპედიცია</h1>
+          <p class="text-xs sm:text-sm text-sky-100 font-semibold">IV კლასი • სიგრძის ერთეულები</p>
+        </div>
+      </div>
+
+      <!-- 3 Main Module Tabs -->
+      <nav class="flex items-center bg-indigo-950/40 p-1.5 rounded-2xl border border-white/15 order-3 lg:order-2 w-full lg:w-auto justify-center gap-1 sm:gap-2">
+        <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn flex-1 lg:flex-initial px-3 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-base transition-all flex items-center justify-center gap-2 bg-white text-indigo-900 shadow-md">
+          <span class="text-base sm:text-lg">📚</span>
+          <span>1. თეორია და ერთეულები</span>
+        </button>
+        <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn flex-1 lg:flex-initial px-3 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-base transition-all flex items-center justify-center gap-2 text-white hover:bg-white/15">
+          <span class="text-base sm:text-lg">🎯</span>
+          <span>2. თამაში: რომელი ერთეული?</span>
+        </button>
+        <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn flex-1 lg:flex-initial px-3 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-base transition-all flex items-center justify-center gap-2 text-white hover:bg-white/15">
+          <span class="text-base sm:text-lg">🧮</span>
+          <span>3. გარდაქმნების ტრენაჟორი</span>
+        </button>
+      </nav>
+
+      <!-- Score Badge & Sound Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3 order-2 lg:order-3">
+        <div class="bg-amber-400/20 border border-amber-300/40 px-3.5 py-2 rounded-2xl flex items-center gap-2 shadow-inner">
+          <span class="text-xl sm:text-2xl animate-pulse">⭐</span>
+          <div class="leading-none">
+            <span class="text-[11px] uppercase tracking-wider text-amber-200 font-bold block">ვარსკვლავები</span>
+            <span id="global-stars" class="text-lg sm:text-xl font-black text-amber-300">0</span>
+          </div>
+        </div>
+
+        <button onclick="toggleSound()" id="sound-btn" title="ხმის ჩართვა/გამორთვა" class="w-11 h-11 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-xl transition active:scale-95">
+          🔊
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: თეორია და ერთეულები (ვრცელი თეორიული მოდული 4 ქვე-სექციით) -->
+    <!-- ===================================================================== -->
+    <section id="module-1" class="module-section space-y-6 animate-bounce-in">
+      
+      <!-- Header & Sub-section Stepper -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200/80 space-y-5">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wide mb-1">ეტაპი 1 • ვრცელი თეორიული გზამკვლევი</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">სიგრძის საზომი ერთეულები</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-1">გაიარე ოთხივე ნაბიჯი თანმიმდევრობით, რომ სრულყოფილად გაიგო სიგრძის გაზომვა და გარდაქმნები.</p>
+          </div>
+          <div class="bg-gradient-to-r from-purple-50 via-blue-50 to-orange-50 border border-indigo-200 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 shrink-0">
+            <span class="block text-slate-500 mb-1">უმცირესიდან უდიდესისკენ:</span>
+            <div class="flex items-center gap-1.5 font-black text-sm sm:text-base">
+              <span class="px-2 py-0.5 rounded-lg bg-purple-100 text-purple-800">მმ</span>
+              <span>→</span>
+              <span class="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800">სმ</span>
+              <span>→</span>
+              <span class="px-2 py-0.5 rounded-lg bg-teal-100 text-teal-800">დმ</span>
+              <span>→</span>
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">მ</span>
+              <span>→</span>
+              <span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-800">კმ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Sub-section Navigation Pills -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
+          <button onclick="switchTheorySub(1)" id="sub-btn-1" class="sub-tab-btn p-3.5 rounded-2xl text-left transition-all border-2 bg-indigo-600 text-white border-indigo-600 shadow-md flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-black text-sm shrink-0">ა</span>
+            <div>
+              <div class="text-xs opacity-85 font-bold">ნაწილი 1</div>
+              <div class="font-black text-sm leading-tight">რა არის გაზომვა?</div>
+            </div>
+          </button>
+
+          <button onclick="switchTheorySub(2)" id="sub-btn-2" class="sub-tab-btn p-3.5 rounded-2xl text-left transition-all border-2 bg-slate-50 hover:bg-indigo-50 text-slate-800 border-slate-200 flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-black text-sm shrink-0">ბ</span>
+            <div>
+              <div class="text-xs text-slate-500 font-bold">ნაწილი 2</div>
+              <div class="font-black text-sm leading-tight">5 ერთეული დეტალურად</div>
+            </div>
+          </button>
+
+          <button onclick="switchTheorySub(3)" id="sub-btn-3" class="sub-tab-btn p-3.5 rounded-2xl text-left transition-all border-2 bg-slate-50 hover:bg-indigo-50 text-slate-800 border-slate-200 flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-black text-sm shrink-0">გ</span>
+            <div>
+              <div class="text-xs text-slate-500 font-bold">ნაწილი 3</div>
+              <div class="font-black text-sm leading-tight">ინტერაქტიული სახაზავი</div>
+            </div>
+          </button>
+
+          <button onclick="switchTheorySub(4)" id="sub-btn-4" class="sub-tab-btn p-3.5 rounded-2xl text-left transition-all border-2 bg-slate-50 hover:bg-indigo-50 text-slate-800 border-slate-200 flex items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-black text-sm shrink-0">დ</span>
+            <div>
+              <div class="text-xs text-slate-500 font-bold">ნაწილი 4</div>
+              <div class="font-black text-sm leading-tight">კიბე და გარდაქმნის წესები</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SUB-SECTION A: რა არის გაზომვა და რატომ გვჭირდება სხვადასხვა ერთეული -->
+      <!-- =================================================================== -->
+      <div id="theory-sub-1" class="theory-sub-panel space-y-6 animate-bounce-in">
+        
+        <!-- Historical Fun Note + Standard Units Explanation -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 shadow-md border border-slate-200 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm">
+              <span>📜</span> საინტერესო ისტორია: როგორ ზომავდნენ ძველად?
+            </div>
+            <h3 class="text-2xl font-black text-slate-900">რატომ შეთანხმდნენ ადამიანები ზუსტ ერთეულებზე?</h3>
+            <p class="text-slate-700 text-base leading-relaxed font-medium">
+              ძველ დროში ადამიანებს სახაზავი არ ჰქონდათ, ამიტომ სიგრძეს საკუთარი სხეულის ნაწილებით ზომავდნენ: <strong>მტკაველით</strong> (გაშლილი ცერა და ნეკა თითის წვერებს შორის მანძილით), <strong>ნაბიჯით</strong> ან <strong>იდაყვით</strong>.
+            </p>
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 flex items-start gap-3">
+              <span class="text-3xl shrink-0">🤔</span>
+              <div>
+                <h4 class="font-black text-rose-900 text-base">რა პრობლემა ჩნდებოდა?</h4>
+                <p class="text-sm text-rose-800 font-semibold mt-1">
+                  ბავშვის მტკაველი პატარაა, უფროსისა კი — დიდი! თუ ორი ადამიანი ერთსა და იმავე მაგიდას მტკაველებით გაზომავდა, სხვადასხვა პასუხს მიიღებდა. სწორედ ამიტომ, მთელ მსოფლიოში შეთანხმდნენ <strong>ზუსტ, საერთო საზომ ერთეულებზე</strong> (მმ, სმ, დმ, მ, კმ).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Comparison Card: Why different units? -->
+          <div class="lg:col-span-5 bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-900 text-white rounded-3xl p-6 shadow-lg flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black flex items-center gap-2">
+                <span>⚖️</span> რატომ გვჭირდება 5 სხვადასხვა ერთეული?
+              </h3>
+              <p class="text-blue-200 text-sm mt-1.5">წარმოიდგინე, რა მოხდებოდა, მხოლოდ ერთი ერთეული რომ გვქონოდა:</p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="bg-white/10 border border-rose-400/40 rounded-2xl p-4">
+                <div class="flex items-center justify-between text-xs font-extrabold text-rose-300 uppercase mb-1">
+                  <span>❌ მოუხერხებელია</span>
+                  <span>ძალიან დიდი რიცხვი</span>
+                </div>
+                <p class="font-bold text-sm sm:text-base">
+                  თბილისიდან ბათუმამდე გზა <strong>მილიმეტრებში</strong> რომ გავზომოთ, მივიღებთ <span class="text-amber-300 font-black">370 000 000 მმ-ს!</span> ამხელა რიცხვის წაკითხვაც კი რთულია.
+                </p>
+              </div>
+
+              <div class="bg-white/10 border border-emerald-400/40 rounded-2xl p-4">
+                <div class="flex items-center justify-between text-xs font-extrabold text-emerald-300 uppercase mb-1">
+                  <span>✅ სწორი არჩევანი</span>
+                  <span>მარტივი და გასაგები</span>
+                </div>
+                <p class="font-bold text-sm sm:text-base">
+                  ამიტომ დიდ გზას ვზომავთ <strong>კილომეტრებით (370 კმ)</strong>, საკლასო ოთახს — <strong>მეტრებით (8 მ)</strong>, ხოლო ფანქარს — <strong>სანტიმეტრებით (15 სმ)</strong>!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- "რით ვზომავთ?" Measuring Tools Showcase -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black text-slate-900">🧰 რით ვზომავთ სიგრძეს? (საზომი ხელსაწყოები)</h3>
+              <p class="text-sm text-slate-500 font-medium">სხვადასხვა სიგრძის გასაზომად სხვადასხვა ხელსაწყოს ვიყენებთ:</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Tool 1: Ruler -->
+            <div class="bg-blue-50/70 border-2 border-blue-200 rounded-2xl p-5 flex flex-col justify-between space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-4xl">📏</span>
+                <span class="px-3 py-1 rounded-xl bg-blue-600 text-white font-black text-xs">მმ • სმ • დმ</span>
+              </div>
+              <div>
+                <h4 class="text-lg font-black text-slate-900">სასკოლო სახაზავი</h4>
+                <p class="text-sm text-slate-700 font-medium mt-1">
+                  ვიყენებთ რვეულში მონაკვეთების დასახაზად და მცირე სასკოლო ნივთების (ფანქარი, საშლელი, წიგნი) გასაზომად.
+                </p>
+              </div>
+            </div>
+
+            <!-- Tool 2: Measuring Tape -->
+            <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-5 flex flex-col justify-between space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-4xl">🎗️</span>
+                <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-black text-xs">სმ • მ</span>
+              </div>
+              <div>
+                <h4 class="text-lg font-black text-slate-900">საზომი ლენტი და რულეტკა</h4>
+                <p class="text-sm text-slate-700 font-medium mt-1">
+                  მკერავები იყენებენ სამოსის ზომების ასაღებად, მშენებლები კი — ოთახის, კარის, ფანჯრისა და ავეჯის გასაზომად.
+                </p>
+              </div>
+            </div>
+
+            <!-- Tool 3: Odometer / Map -->
+            <div class="bg-orange-50/70 border-2 border-orange-200 rounded-2xl p-5 flex flex-col justify-between space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-4xl">🧭</span>
+                <span class="px-3 py-1 rounded-xl bg-orange-600 text-white font-black text-xs">კმ</span>
+              </div>
+              <div>
+                <h4 class="text-lg font-black text-slate-900">მანქანის მრიცხველი და რუკა</h4>
+                <p class="text-sm text-slate-700 font-medium mt-1">
+                  ავტომობილის სპეციალური ხელსაწყო (ოდომეტრი) და ციფრული რუკები ზუსტად ზომავს ქალაქებსა და სოფლებს შორის გავლილ კილომეტრებს.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button onclick="switchTheorySub(2)" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm sm:text-base shadow transition flex items-center gap-2">
+              <span>შემდეგი: 5 ერთეული დეტალურად</span>
+              <span>➡️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SUB-SECTION B: 5 სიგრძის ერთეული დეტალურად (მმ, სმ, დმ, მ, კმ)      -->
+      <!-- =================================================================== -->
+      <div id="theory-sub-2" class="theory-sub-panel hidden space-y-6 animate-bounce-in">
+        
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200">
+          <h3 class="text-xl sm:text-2xl font-black text-slate-900 mb-1">🔍 დააჭირე თითოეულ ერთეულს და გაიცანი ახლოს</h3>
+          <p class="text-sm text-slate-500 font-medium mb-4">ყველა ერთეულს აქვს თავისი ფერი, „სხეულის მინიშნება“ და ცხოვრებისეული მაგალითები.</p>
+
+          <!-- 5 Interactive Unit Selector Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="unit-cards-container">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Rich Detail Panel for Active Unit -->
+        <div id="unit-spotlight" class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-indigo-200 shadow-lg transition-all">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <div class="flex justify-between items-center">
+          <button onclick="switchTheorySub(1)" class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-extrabold text-sm transition">
+            ⬅️ წინა ნაწილი
+          </button>
+          <button onclick="switchTheorySub(3)" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm sm:text-base shadow transition flex items-center gap-2">
+            <span>შემდეგი: ინტერაქტიული სახაზავი</span>
+            <span>➡️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SUB-SECTION C: ინტერაქტიული ვიზუალური სახაზავი (მმ, სმ, დმ)         -->
+      <!-- =================================================================== -->
+      <div id="theory-sub-3" class="theory-sub-panel hidden space-y-6 animate-bounce-in">
+        
+        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200 space-y-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+                <span>📐</span> ინტერაქტიული ვიზუალური სახაზავი (0–15 სმ)
+              </h3>
+              <p class="text-sm text-slate-600 font-medium mt-1">
+                დააკვირდი, როგორ იწყება გაზომვა <strong>0 ნიშნულიდან</strong>, დაითვალე მილიმეტრები ლუპით და მონიშნე 1 დეციმეტრი!
+              </p>
+            </div>
+
+            <!-- Interactive Ruler Controls (Magnifier & 1 dm Highlight) -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="toggleRulerZoom()" id="ruler-zoom-btn" class="px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm bg-purple-100 hover:bg-purple-200 text-purple-900 border-2 border-purple-300 transition flex items-center gap-2 shadow-sm">
+                <span>🔍</span>
+                <span id="ruler-zoom-label">ლუპა / გადიდება (0–2 სმ)</span>
+              </button>
+
+              <button onclick="toggleDecimeterHighlight()" id="ruler-dm-btn" class="px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm bg-teal-100 hover:bg-teal-200 text-teal-900 border-2 border-teal-300 transition flex items-center gap-2 shadow-sm">
+                <span>✨</span>
+                <span id="ruler-dm-label">მონიშნე 1 დეციმეტრი (10 სმ)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Preset Object Quick Buttons -->
+          <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold text-slate-500 uppercase mr-1">აირჩიე ნივთი გასაზომად:</span>
+            <button onclick="setRulerValue(6, 'ჭიანჭველა 🐜')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 hover:border-purple-400 border border-slate-300 text-xs sm:text-sm font-extrabold transition shadow-sm">🐜 ჭიანჭველა (6 მმ)</button>
+            <button onclick="setRulerValue(40, 'საშლელი 🧽')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 hover:border-blue-400 border border-slate-300 text-xs sm:text-sm font-extrabold transition shadow-sm">🧽 საშლელი (4 სმ)</button>
+            <button onclick="setRulerValue(75, 'გასაღები 🔑')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 hover:border-blue-400 border border-slate-300 text-xs sm:text-sm font-extrabold transition shadow-sm">🔑 გასაღები (7 სმ 5 მმ)</button>
+            <button onclick="setRulerValue(100, 'ხელის მტევანი 🖐️ (1 დმ)')" class="px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border-2 border-teal-400 text-teal-950 text-xs sm:text-sm font-black transition shadow-sm">🖐️ 1 დმ (10 სმ)</button>
+            <button onclick="setRulerValue(120, 'ფანქარი ✏️')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 hover:border-blue-400 border border-slate-300 text-xs sm:text-sm font-extrabold transition shadow-sm">✏️ ფანქარი (12 სმ)</button>
+          </div>
+
+          <!-- Ruler Visual Stage -->
+          <div class="bg-slate-900 rounded-3xl p-4 sm:p-6 text-white shadow-inner overflow-hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">გასაზომი საგანი:</span>
+                <span id="ruler-obj-badge" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm sm:text-base">✏️ ფანქარი (12 სმ)</span>
+              </div>
+              <div id="ruler-readout" class="text-base sm:text-2xl font-black text-emerald-400 bg-slate-800 px-4 py-2 rounded-2xl border border-slate-700">
+                12 სმ = 120 მმ
+              </div>
+            </div>
+
+            <!-- SVG Ruler Container -->
+            <div id="ruler-svg-wrapper" class="w-full overflow-x-auto pb-2">
+              <!-- Rendered dynamically via JS -->
+            </div>
+
+            <!-- Slider Control -->
+            <div class="pt-2 border-t border-slate-700/80">
+              <div class="flex justify-between text-xs font-bold text-slate-400 mb-1.5">
+                <span>0 ნიშნული (დასაწყისი)</span>
+                <span>გადაადგილე სლაიდერი სიგრძის შესაცვლელად</span>
+                <span id="ruler-max-label">15 სმ (150 მმ)</span>
+              </div>
+              <input type="range" id="ruler-slider" min="0" max="150" value="120" class="ruler-slider" oninput="handleRulerSlider(this.value)">
+            </div>
+          </div>
+
+          <!-- Pedagogical Tip under Ruler -->
+          <div id="ruler-pedagogical-note" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center gap-3 text-amber-950">
+            <span class="text-2xl shrink-0">💡</span>
+            <p class="text-sm sm:text-base font-bold">
+              <strong>გაზომვის ოქროს წესი:</strong> საგნის ერთი ბოლო ყოველთვის ზუსტად სახაზავის <strong>0 ნიშნულს</strong> უნდა გავუთანაბროთ და არა სახაზავის კიდეს!
+            </p>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center">
+          <button onclick="switchTheorySub(2)" class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-extrabold text-sm transition">
+            ⬅️ წინა ნაწილი
+          </button>
+          <button onclick="switchTheorySub(4)" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm sm:text-base shadow transition flex items-center gap-2">
+            <span>შემდეგი: ერთეულების კიბე და წესები</span>
+            <span>➡️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SUB-SECTION D: ერთეულების კიბე და გარდაქმნის წესები (ნაბიჯ-ნაბიჯ)   -->
+      <!-- =================================================================== -->
+      <div id="theory-sub-4" class="theory-sub-panel hidden space-y-6 animate-bounce-in">
+        
+        <!-- Visual Conversion Ladder -->
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-1">ვიზუალური სქემა</span>
+              <h3 class="text-2xl sm:text-3xl font-black">🪜 სიგრძის ერთეულების კიბე</h3>
+              <p class="text-blue-200 text-sm sm:text-base mt-1">დააკვირდი ისრებს: დიდი ერთეულიდან პატარაზე გადასვლისას <strong>ვამრავლებთ</strong>, პატარიდან დიდზე — <strong>ვყოფთ</strong>!</p>
+            </div>
+            <div class="flex gap-3 text-xs sm:text-sm font-black">
+              <div class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-3.5 py-2 rounded-xl">
+                დიდი → პატარა: გამრავლება (×)
+              </div>
+              <div class="bg-rose-500/20 border border-rose-400/40 text-rose-300 px-3.5 py-2 rounded-xl">
+                პატარა → დიდი: გაყოფა (÷)
+              </div>
+            </div>
+          </div>
+
+          <!-- Horizontal Step Ladder Diagram -->
+          <div class="overflow-x-auto pb-2">
+            <div class="min-w-[680px] bg-white/5 border border-white/10 rounded-3xl p-6 space-y-4">
+              
+              <!-- Top Arrows: Multiplication (Larger to Smaller: კმ -> მ -> დმ -> სმ -> მმ) -->
+              <div class="grid grid-cols-5 items-center text-center text-emerald-300 font-black text-sm">
+                <div></div>
+                <div class="flex flex-col items-center">
+                  <span class="bg-emerald-500/25 border border-emerald-400/50 px-3 py-1 rounded-full">× 1000 ➔</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="bg-emerald-500/25 border border-emerald-400/50 px-3 py-1 rounded-full">× 10 ➔</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="bg-emerald-500/25 border border-emerald-400/50 px-3 py-1 rounded-full">× 10 ➔</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="bg-emerald-500/25 border border-emerald-400/50 px-3 py-1 rounded-full">× 10 ➔</span>
+                </div>
+              </div>
+
+              <!-- 5 Unit Steps (Descending from Largest to Smallest for intuitive multiplication left-to-right) -->
+              <div class="grid grid-cols-5 gap-3 items-end">
+                <div class="bg-orange-500 text-white rounded-2xl p-4 text-center shadow-lg border-2 border-orange-300 h-44 flex flex-col justify-between">
+                  <span class="text-xs font-extrabold uppercase opacity-90">უდიდესი</span>
+                  <div class="text-3xl font-black">კმ</div>
+                  <div class="text-xs font-bold">კილომეტრი</div>
+                </div>
+
+                <div class="bg-emerald-600 text-white rounded-2xl p-4 text-center shadow-lg border-2 border-emerald-300 h-36 flex flex-col justify-between">
+                  <span class="text-xs font-extrabold uppercase opacity-90">საფეხური 4</span>
+                  <div class="text-3xl font-black">მ</div>
+                  <div class="text-xs font-bold">მეტრი</div>
+                </div>
+
+                <div class="bg-teal-600 text-white rounded-2xl p-4 text-center shadow-lg border-2 border-teal-300 h-32 flex flex-col justify-between">
+                  <span class="text-xs font-extrabold uppercase opacity-90">საფეხური 3</span>
+                  <div class="text-3xl font-black">დმ</div>
+                  <div class="text-xs font-bold">დეციმეტრი</div>
+                </div>
+
+                <div class="bg-blue-600 text-white rounded-2xl p-4 text-center shadow-lg border-2 border-blue-300 h-28 flex flex-col justify-between">
+                  <span class="text-xs font-extrabold uppercase opacity-90">საფეხური 2</span>
+                  <div class="text-3xl font-black">სმ</div>
+                  <div class="text-xs font-bold">სანტიმეტრი</div>
+                </div>
+
+                <div class="bg-purple-600 text-white rounded-2xl p-4 text-center shadow-lg border-2 border-purple-300 h-24 flex flex-col justify-between">
+                  <span class="text-xs font-extrabold uppercase opacity-90">უმცირესი</span>
+                  <div class="text-2xl font-black">მმ</div>
+                  <div class="text-xs font-bold">მილიმეტრი</div>
+                </div>
+              </div>
+
+              <!-- Bottom Arrows: Division (Smaller to Larger) -->
+              <div class="grid grid-cols-5 items-center text-center text-rose-300 font-black text-sm">
+                <div></div>
+                <div class="flex flex-col items-center">
+                  <span class="bg-rose-500/25 border border-rose-400/50 px-3 py-1 rounded-full">⬅ ÷ 1000</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="bg-rose-500/25 border border-rose-400/50 px-3 py-1 rounded-full">⬅ ÷ 10</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="bg-rose-500/25 border border-rose-400/50 px-3 py-1 rounded-full">⬅ ÷ 10</span>
+                </div>
+                <div class="flex flex-col items-center">
+                  <span class="bg-rose-500/25 border border-rose-400/50 px-3 py-1 rounded-full">⬅ ÷ 10</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Conversion Table + Step-by-Step Worked Examples -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Complete Summary Table (5 cols) -->
+          <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-md border border-slate-200 space-y-4">
+            <h3 class="text-xl font-black text-slate-900 flex items-center gap-2">
+              <span>📋</span> მთავარი კავშირების ცხრილი
+            </h3>
+            <p class="text-sm text-slate-500 font-medium">ეს ოთხი ტოლობა ყველა ამოცანის გასაღებია:</p>
+
+            <div class="space-y-2.5">
+              <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-between font-black text-base sm:text-lg">
+                <span class="text-blue-700">1 სმ</span>
+                <span class="text-slate-400">=</span>
+                <span class="text-purple-800">10 მმ</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-between font-black text-base sm:text-lg">
+                <span class="text-teal-800">1 დმ</span>
+                <span class="text-slate-400">=</span>
+                <span class="text-blue-700">10 სმ <span class="text-xs font-bold text-slate-500">(100 მმ)</span></span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between font-black text-base sm:text-lg">
+                <span class="text-emerald-800">1 მ</span>
+                <span class="text-slate-400">=</span>
+                <span class="text-slate-800">10 დმ = 100 სმ = 1000 მმ</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-orange-50 border-2 border-orange-300 flex items-center justify-between font-black text-base sm:text-lg">
+                <span class="text-orange-700">1 კმ</span>
+                <span class="text-slate-400">=</span>
+                <span class="text-emerald-800">1000 მ</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Worked Step-by-Step Examples (7 cols) -->
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-md border border-slate-200 space-y-4">
+            <h3 class="text-xl font-black text-slate-900 flex items-center gap-2">
+              <span>✍️</span> როგორ გარდავქმნათ? — ნაბიჯ-ნაბიჯ
+            </h3>
+
+            <div class="space-y-3.5">
+              <!-- Worked Example 1 -->
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-lg">მაგალითი 1 • მარტივი გარდაქმნა</span>
+                  <span class="font-black text-lg text-slate-900">3 მ = <span class="text-emerald-600">300 სმ</span></span>
+                </div>
+                <p class="text-sm text-slate-700 font-semibold">
+                  <strong>ნაბიჯი:</strong> ვიცით, რომ 1 მეტრში 100 სანტიმეტრია. ამიტომ 3 გავამრავლოთ 100-ზე: <span class="font-black text-slate-900">3 × 100 = 300 სმ</span>.
+                </p>
+              </div>
+
+              <!-- Worked Example 2 -->
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase text-teal-800 bg-teal-100 px-2.5 py-0.5 rounded-lg">მაგალითი 2 • შედგენილი ზომა</span>
+                  <span class="font-black text-lg text-slate-900">2 მ 35 სმ = <span class="text-emerald-600">235 სმ</span></span>
+                </div>
+                <p class="text-sm text-slate-700 font-semibold">
+                  <strong>ნაბიჯი 1:</strong> ჯერ მეტრები გადავიყვანოთ სანტიმეტრებში: 2 მ = 200 სმ.<br>
+                  <strong>ნაბიჯი 2:</strong> მივუმატოთ დარჩენილი სანტიმეტრები: <span class="font-black text-slate-900">200 სმ + 35 სმ = 235 სმ</span>.
+                </p>
+              </div>
+
+              <!-- Worked Example 3 (Zero Highlight!) -->
+              <div class="p-4 rounded-2xl bg-amber-50/80 border-2 border-amber-300 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase text-amber-900 bg-amber-200 px-2.5 py-0.5 rounded-lg">⚠️ ყურადღება • ნული შუაში!</span>
+                  <span class="font-black text-lg text-slate-900">5 კმ 80 მ = <span class="text-emerald-700">5080 მ</span></span>
+                </div>
+                <p class="text-sm text-slate-800 font-semibold">
+                  <strong>რატომ იწერება 0 შუაში?</strong> რადგან 1 კმ = 1000 მ, მეტრებისთვის <strong>სამი ადგილი</strong> გვაქვს (ასეულები, ათეულები, ერთეულები). 80 მ-ს ასეულები არ აქვს, ამიტომ ასეულების ადგილას იწერება <strong>0</strong>: <span class="font-black text-slate-900">5000 მ + 80 მ = 5<span class="underline text-rose-600">0</span>80 მ</span> (და არა 580 მ!).
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Bottom Action Bar to Proceed to Game -->
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-3xl p-5 sm:p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+          <div>
+            <h4 class="text-xl font-black">მზად ხარ ცოდნის შესამოწმებლად?</h4>
+            <p class="text-sm text-indigo-100 font-medium">გადადი თამაშზე და შეარჩიე სწორი ერთეულები სხვადასხვა საგნისთვის!</p>
+          </div>
+          <button onclick="switchTab(2)" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-indigo-950 font-black text-base sm:text-lg shadow-lg transition transform active:scale-98 flex items-center justify-center gap-2 shrink-0">
+            <span>🎯 გადასვლა თამაშზე</span>
+            <span>➡️</span>
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: გარდაქმნების ტრენაჟორი (პრაქტიკული სავარჯიშოები)             -->
+    <!-- ===================================================================== -->
+    <section id="module-3" class="module-section hidden space-y-6 animate-bounce-in">
+      
+      <!-- Top Controls Bar -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wide mb-1">ეტაპი 3 • პრაქტიკული სავარჯიშოები</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">გარდაქმნების ტრენაჟორი</h2>
+        </div>
+
+        <!-- Difficulty Selector + Formula Hint Toggle -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto">
+          <div class="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 flex-1 sm:flex-initial">
+            <button onclick="setTrainerLevel(1)" id="lvl-btn-1" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-indigo-600 text-white shadow transition">
+              დონე 1: მარტივი
+            </button>
+            <button onclick="setTrainerLevel(2)" id="lvl-btn-2" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-700 hover:text-indigo-700 transition">
+              დონე 2: შედგენილი
+            </button>
+          </div>
+
+          <button onclick="toggleFormulaBoard()" id="formula-toggle-btn" class="px-4 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xs sm:text-sm border border-sky-300 transition flex items-center gap-1.5">
+            <span>📋</span>
+            <span>დამხმარე დაფა</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Reference Formula Card -->
+      <div id="formula-board" class="hidden bg-gradient-to-r from-sky-900 to-indigo-900 text-white rounded-3xl p-4 sm:p-5 shadow-md border border-sky-700 animate-bounce-in">
+        <div class="flex flex-wrap items-center justify-around gap-3 text-center">
+          <div class="bg-white/10 px-4 py-2 rounded-xl font-black text-base sm:text-lg"><span class="text-amber-300">1 სმ</span> = 10 მმ</div>
+          <div class="bg-white/10 px-4 py-2 rounded-xl font-black text-base sm:text-lg"><span class="text-emerald-300">1 დმ</span> = 10 სმ</div>
+          <div class="bg-white/10 px-4 py-2 rounded-xl font-black text-base sm:text-lg"><span class="text-sky-300">1 მ</span> = 10 დმ = 100 სმ</div>
+          <div class="bg-white/10 px-4 py-2 rounded-xl font-black text-base sm:text-lg"><span class="text-rose-300">1 კმ</span> = 1000 მ</div>
+        </div>
+      </div>
+
+      <!-- Main Trainer Workspace (Equation + Keypad) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Problem Card (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200 space-y-6">
+          <div class="flex items-center justify-between">
+            <span id="trainer-badge" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 font-extrabold text-xs sm:text-sm border border-indigo-200">
+              საკლასო მაგალითი #1
+            </span>
+            <span id="trainer-streak" class="text-sm font-extrabold text-amber-600">
+              სწორი პასუხები: 0
+            </span>
+          </div>
+
+          <!-- Equation Display -->
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-6 sm:p-8 text-center space-y-5">
+            <p class="text-sm font-bold text-slate-500 uppercase tracking-wider">გადაიყვანე მითითებულ ერთეულში:</p>
+            
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-3xl sm:text-5xl font-black text-slate-900">
+              <span id="trainer-question-left" class="text-indigo-700">3 მ</span>
+              <span class="text-slate-400">=</span>
+              <div class="relative inline-flex items-center">
+                <input type="number" id="trainer-input" placeholder="?" 
+                  class="w-36 sm:w-44 text-center py-3 px-4 rounded-2xl border-4 border-indigo-400 focus:border-indigo-600 focus:outline-none bg-white text-indigo-950 font-black text-3xl sm:text-4xl shadow-inner"
+                  onkeydown="if(event.key === 'Enter') checkTrainerAnswer()">
+              </div>
+              <span id="trainer-question-unit" class="text-emerald-600">სმ</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button onclick="checkTrainerAnswer()" id="trainer-check-btn" class="flex-1 py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-lg sm:text-xl shadow-lg transition transform active:scale-98 flex items-center justify-center gap-2">
+              <span>✅</span>
+              <span>შემოწმება</span>
+            </button>
+            <button onclick="nextTrainerProblem()" id="trainer-next-btn" class="py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-lg sm:text-xl shadow-lg transition transform active:scale-98 flex items-center justify-center gap-2">
+              <span>შემდეგი</span>
+              <span>➡️</span>
+            </button>
+          </div>
+
+          <!-- Step-by-Step Pedagogical Feedback Box -->
+          <div id="trainer-feedback" class="hidden rounded-2xl p-5 border-2 transition-all">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Smartboard / Touchscreen Numpad (5 cols) -->
+        <div class="lg:col-span-5 bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg border border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-sm font-extrabold text-slate-300 flex items-center gap-2">
+              <span>🔢</span> სენსორული კლავიატურა
+            </span>
+            <span class="text-xs text-slate-400 font-semibold">დაფისთვის / პლანშეტისთვის</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <button onclick="appendDigit('1')" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 font-black text-2xl transition shadow">1</button>
+            <button onclick="appendDigit('2')" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 font-black text-2xl transition shadow">2</button>
+            <button onclick="appendDigit('3')" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 font-black text-2xl transition shadow">3</button>
+            <button onclick="appendDigit('4')" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 font-black text-2xl transition shadow">4</button>
+            <button onclick="appendDigit('5')" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 font-black text-2xl transition shadow">5</button>
+            <button onclick="appendDigit('6')" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 font-black text-2xl transition shadow">6</button>
+            <button onclick="appendDigit('7')" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 font-black text-2xl transition shadow">7</button>
+            <button onclick="appendDigit('8')" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 font-black text-2xl transition shadow">8</button>
+            <button onclick="appendDigit('9')" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 font-black text-2xl transition shadow">9</button>
+            <button onclick="clearTrainerInput()" class="py-4 rounded-2xl bg-rose-950/80 hover:bg-rose-900 text-rose-300 font-extrabold text-lg transition shadow">C</button>
+            <button onclick="appendDigit('0')" class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-indigo-600 font-black text-2xl transition shadow">0</button>
+            <button onclick="backspaceTrainerInput()" class="py-4 rounded-2xl bg-amber-950/80 hover:bg-amber-900 text-amber-300 font-extrabold text-xl transition shadow">⌫</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs sm:text-sm text-slate-500 font-semibold">
+    „ზომების ექსპედიცია“ • IV კლასის მათემატიკის ინტერაქტიული საგანმანათლებლო რესურსი
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 3. MODULE 1: THEORY SUB-TABS, 5 DETAILED UNITS & INTERACTIVE RULER
+    // =========================================================================
+    function switchTheorySub(subIdx) {
+      playClickSound();
+      document.querySelectorAll('.theory-sub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`theory-sub-${subIdx}`).classList.remove('hidden');
+
+      document.querySelectorAll('.sub-tab-btn').forEach((btn, idx) => {
+        const numBadge = btn.querySelector('span');
+        const subLabel = btn.querySelector('div > div:first-child');
+        if (idx + 1 === subIdx) {
+          btn.className = 'sub-tab-btn p-3.5 rounded-2xl text-left transition-all border-2 bg-indigo-600 text-white border-indigo-600 shadow-md flex items-center gap-3';
+          numBadge.className = 'w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-black text-sm shrink-0';
+          subLabel.className = 'text-xs opacity-85 font-bold';
+        } else {
+          btn.className = 'sub-tab-btn p-3.5 rounded-2xl text-left transition-all border-2 bg-slate-50 hover:bg-indigo-50 text-slate-800 border-slate-200 flex items-center gap-3';
+          numBadge.className = 'w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-black text-sm shrink-0';
+          subLabel.className = 'text-xs text-slate-500 font-bold';
+        }
+      });
+    }
+
+    const unitsData = [
+      {
+        code: 'მმ',
+        name: 'მილიმეტრი',
+        emoji: '🐜',
+        bgClass: 'bg-purple-50 border-purple-300 text-purple-950',
+        badgeClass: 'bg-purple-600 text-white',
+        borderHighlight: 'border-purple-300',
+        bodyHint: '1-ლარიანი მონეტის ან ფრჩხილის სისქე (დაახლოებით 1–2 მმ)',
+        examples: [
+          { icon: '🐜', text: 'ჭიანჭველას სიგრძე (6–8 მმ)' },
+          { icon: '🪙', text: 'მონეტის სისქე (2 მმ)' },
+          { icon: '🔥', text: 'ასანთის ღერის სისქე (2 მმ)' },
+          { icon: '🌧️', text: 'წვიმის ნალექის რაოდენობა' }
+        ],
+        relation: '1 სმ = 10 მმ  •  1 დმ = 100 მმ  •  1 მ = 1000 მმ',
+        description: 'მილიმეტრი სიგრძის ყველაზე პატარა ერთეულია ჩვენს სახაზავზე. ორ მეზობელ წვრილ ხაზს შორის მანძილი ზუსტად 1 მილიმეტრია. მას ვიყენებთ მაშინ, როცა სიზუსტე ძალიან მნიშვნელოვანია.'
+      },
+      {
+        code: 'სმ',
+        name: 'სანტიმეტრი',
+        emoji: '✏️',
+        bgClass: 'bg-blue-50 border-blue-300 text-blue-950',
+        badgeClass: 'bg-blue-600 text-white',
+        borderHighlight: 'border-blue-300',
+        bodyHint: 'შენი ნეკა თითის ფრჩხილის სიგანე (დაახლოებით 1 სმ)',
+        examples: [
+          { icon: '✏️', text: 'ფანქრის ან კალმის სიგრძე (14–16 სმ)' },
+          { icon: '🧽', text: 'საშლელის სიგრძე (4–5 სმ)' },
+          { icon: '📱', text: 'ტელეფონის სიგრძე (15 სმ)' },
+          { icon: '📘', text: 'წიგნის სიგანე (17 სმ)' }
+        ],
+        relation: '1 სმ = 10 მმ  •  10 სმ = 1 დმ  •  100 სმ = 1 მ',
+        description: 'სანტიმეტრი ყველაზე ხშირად გამოყენებადი ერთეულია სკოლაში. სახაზავზე დიდი ციფრები (0, 1, 2, 3...) სწორედ სანტიმეტრებს აღნიშნავს.'
+      },
+      {
+        code: 'დმ',
+        name: 'დეციმეტრი',
+        emoji: '📓',
+        bgClass: 'bg-teal-50 border-teal-300 text-teal-950',
+        badgeClass: 'bg-teal-600 text-white',
+        borderHighlight: 'border-teal-300',
+        bodyHint: 'ბავშვის ხელის მტევნის სიგრძე მაჯიდან თითის წვერამდე (≈ 1–1.5 დმ)',
+        examples: [
+          { icon: '📓', text: 'სასკოლო რვეულის სიგრძე (2 დმ = 20 სმ)' },
+          { icon: '🖍️', text: 'სასკოლო პენლის სიგრძე (2 დმ)' },
+          { icon: '🧱', text: 'აგურის სიგრძე (2 დმ 5 სმ)' },
+          { icon: '🖥️', text: 'პლანშეტის სიგანე (2 დმ)' }
+        ],
+        relation: '1 დმ = 10 სმ = 100 მმ  •  10 დმ = 1 მ',
+        description: 'სიტყვა „დეცი“ ნიშნავს ათს. ერთი დეციმეტრი არის ათი სანტიმეტრის გაერთიანება (1 დმ = 10 სმ). ის შუალედური ერთეულია სანტიმეტრსა და მეტრს შორის.'
+      },
+      {
+        code: 'მ',
+        name: 'მეტრი',
+        emoji: '🚪',
+        bgClass: 'bg-emerald-50 border-emerald-300 text-emerald-950',
+        badgeClass: 'bg-emerald-600 text-white',
+        borderHighlight: 'border-emerald-300',
+        bodyHint: 'უფროსი ადამიანის ერთი დიდი ნაბიჯი ან საკლასო კარის სიგანე (≈ 1 მ)',
+        examples: [
+          { icon: '🏫', text: 'საკლასო ოთახის სიგრძე (7–8 მ)' },
+          { icon: '🚪', text: 'კარის სიმაღლე (2 მ)' },
+          { icon: '🦒', text: 'ჟირაფის სიმაღლე (5 მ)' },
+          { icon: '⚽', text: 'ფეხბურთის მოედნის სიგრძე (100 მ)' }
+        ],
+        relation: '1 მ = 10 დმ = 100 სმ = 1000 მმ  •  1000 მ = 1 კმ',
+        description: 'მეტრი სიგრძის მთავარი, საბაზისო ერთეულია. მისით ვზომავთ ოთახებს, შენობების სიმაღლეს, ეზოს სიგრძესა და ადამიანის სიმაღლეს.'
+      },
+      {
+        code: 'კმ',
+        name: 'კილომეტრი',
+        emoji: '🛣️',
+        bgClass: 'bg-orange-50 border-orange-300 text-orange-950',
+        badgeClass: 'bg-orange-600 text-white',
+        borderHighlight: 'border-orange-300',
+        bodyHint: 'დაახლოებით 10–12 წუთის ფეხით სავალი გზა ან 10 საფეხბურთო მოედანი ერთად',
+        examples: [
+          { icon: '🛣️', text: 'მანძილი თბილისიდან რუსთავამდე (25 კმ)' },
+          { icon: '🌊', text: 'მდინარე მტკვრის სიგრძე (1364 კმ)' },
+          { icon: '✈️', text: 'თვითმფრინავის ფრენის სიმაღლე (10 კმ)' },
+          { icon: '🏔️', text: 'მანძილი სოფლიდან ქალაქამდე' }
+        ],
+        relation: '1 კმ = 1000 მ',
+        description: 'სიტყვა „კილო“ ნიშნავს ათასს. ერთი კილომეტრი არის 1000 მეტრი! მას ვიყენებთ ქალაქებს შორის მანძილების, გზებისა და მდინარეების გასაზომად.'
+      }
+    ];
+
+    let selectedUnitIdx = 0; // Default to მმ so students start from smallest
+
+    function renderUnitCards() {
+      const container = document.getElementById('unit-cards-container');
+      container.innerHTML = unitsData.map((u, idx) => {
+        const isSelected = idx === selectedUnitIdx;
+        return `
+          <button onclick="selectUnitCard(${idx})" 
+            class="text-left p-4 rounded-3xl border-2 transition-all transform hover:-translate-y-1 flex flex-col justify-between ${u.bgClass} ${isSelected ? 'ring-4 ring-indigo-500/40 scale-[1.03] shadow-lg' : 'opacity-85 hover:opacity-100 shadow-sm'}">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-3 py-1 rounded-xl font-black text-lg ${u.badgeClass}">${u.code}</span>
+              <span class="text-3xl">${u.emoji}</span>
+            </div>
+            <div>
+              <h4 class="text-base sm:text-lg font-black">${u.name}</h4>
+              <span class="text-[11px] font-extrabold opacity-75">დააჭირე სანახავად</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const active = unitsData[selectedUnitIdx];
+      document.getElementById('unit-spotlight').className = `bg-white rounded-3xl p-6 sm:p-8 border-2 ${active.borderHighlight} shadow-lg transition-all space-y-6 animate-bounce-in`;
+      document.getElementById('unit-spotlight').innerHTML = `
+        <!-- Top Header of Selected Unit -->
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl ${active.badgeClass} flex items-center justify-center text-3xl font-black shrink-0 shadow-md">
+              ${active.code}
+            </div>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">არჩეული ერთეული</div>
+              <h4 class="text-2xl sm:text-3xl font-black text-slate-900">${active.name} <span class="text-slate-500">(${active.code})</span></h4>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl font-black text-sm sm:text-base shadow-inner">
+            🔗 ${active.relation}
+          </div>
+        </div>
+
+        <!-- Description & Body Reference Hint -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-4">
+            <p class="text-slate-700 text-base sm:text-lg leading-relaxed font-medium">
+              ${active.description}
+            </p>
+
+            <!-- Body / Real-world Reference Box -->
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+              <span class="text-3xl shrink-0">🖐️</span>
+              <div>
+                <div class="text-xs font-extrabold uppercase text-amber-800">როგორ წარმოვიდგინოთ? (ორიენტირი)</div>
+                <p class="text-sm sm:text-base font-black text-amber-950 mt-0.5">${active.bodyHint}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Illustrated Life Examples -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">სად ვიყენებთ? (მაგალითები)</div>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${active.examples.map(ex => `
+                <div class="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 flex items-center gap-3 shadow-sm">
+                  <span class="text-2xl shrink-0">${ex.icon}</span>
+                  <span class="text-sm font-extrabold text-slate-800">${ex.text}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectUnitCard(idx) {
+      playClickSound();
+      selectedUnitIdx = idx;
+      renderUnitCards();
+    }
+
+    // Interactive Ruler Logic (with 0-2 cm Magnifier & 1 dm Highlight)
+    let rulerValueMm = 120;
+    let rulerZoomed = false;
+    let rulerHighlightDm = false;
+    let rulerObjectName = 'ფანქარი ✏️';
+
+    function toggleRulerZoom() {
+      playClickSound();
+      rulerZoomed = !rulerZoomed;
+      const slider = document.getElementById('ruler-slider');
+      const label = document.getElementById('ruler-zoom-label');
+      const maxLabel = document.getElementById('ruler-max-label');
+      const note = document.getElementById('ruler-pedagogical-note');
+
+      if (rulerZoomed) {
+        rulerHighlightDm = false;
+        document.getElementById('ruler-dm-btn').classList.remove('ring-4', 'ring-teal-400');
+        if (rulerValueMm > 20) rulerValueMm = 10;
+        slider.max = 20;
+        slider.value = rulerValueMm;
+        label.textContent = 'ჩვეულებრივი ხედი (0–15 სმ)';
+        maxLabel.textContent = '2 სმ (20 მმ)';
+        rulerObjectName = 'გადიდებული მონაკვეთი 🔍';
+        note.innerHTML = `
+          <span class="text-2xl shrink-0">🔍</span>
+          <p class="text-sm sm:text-base font-bold">
+            <strong>ლუპის რეჟიმი (0–2 სმ):</strong> დაითვალე წვრილი დანაყოფები 0-დან 1-მდე! ზუსტად 10 პატარა დანაყოფია, რაც ნიშნავს, რომ <strong>1 სმ = 10 მმ</strong>.
+          </p>
+        `;
+      } else {
+        slider.max = 150;
+        slider.value = rulerValueMm;
+        label.textContent = 'ლუპა / გადიდება (0–2 სმ)';
+        maxLabel.textContent = '15 სმ (150 მმ)';
+        note.innerHTML = `
+          <span class="text-2xl shrink-0">💡</span>
+          <p class="text-sm sm:text-base font-bold">
+            <strong>გაზომვის ოქროს წესი:</strong> საგნის ერთი ბოლო ყოველთვის ზუსტად სახაზავის <strong>0 ნიშნულს</strong> უნდა გავუთანაბროთ და არა სახაზავის კიდეს!
+          </p>
+        `;
+      }
+      renderRuler();
+    }
+
+    function toggleDecimeterHighlight() {
+      playClickSound();
+      if (rulerZoomed) {
+        rulerZoomed = false;
+        document.getElementById('ruler-slider').max = 150;
+        document.getElementById('ruler-zoom-label').textContent = 'ლუპა / გადიდება (0–2 სმ)';
+        document.getElementById('ruler-max-label').textContent = '15 სმ (150 მმ)';
+      }
+
+      rulerHighlightDm = !rulerHighlightDm;
+      const btn = document.getElementById('ruler-dm-btn');
+      const note = document.getElementById('ruler-pedagogical-note');
+
+      if (rulerHighlightDm) {
+        rulerValueMm = 100;
+        rulerObjectName = '1 დეციმეტრი (10 სმ) ✨';
+        document.getElementById('ruler-slider').value = 100;
+        btn.classList.add('ring-4', 'ring-teal-400', 'bg-teal-200');
+        note.innerHTML = `
+          <span class="text-2xl shrink-0">✨</span>
+          <p class="text-sm sm:text-base font-bold text-teal-950">
+            <strong>1 დეციმეტრი მონიშნულია!</strong> შეხედე მწვანედ გამოყოფილ მონაკვეთს 0-დან 10 სმ-მდე: <strong>1 დმ = 10 სმ = 100 მმ</strong>.
+          </p>
+        `;
+      } else {
+        btn.classList.remove('ring-4', 'ring-teal-400', 'bg-teal-200');
+        note.innerHTML = `
+          <span class="text-2xl shrink-0">💡</span>
+          <p class="text-sm sm:text-base font-bold">
+            <strong>გაზომვის ოქროს წესი:</strong> საგნის ერთი ბოლო ყოველთვის ზუსტად სახაზავის <strong>0 ნიშნულს</strong> უნდა გავუთანაბროთ და არა სახაზავის კიდეს!
+          </p>
+        `;
+      }
+      renderRuler();
+    }
+
+    function setRulerValue(mm, label) {
+      playClickSound();
+      if (rulerZoomed && mm > 20) {
+        rulerZoomed = false;
+        document.getElementById('ruler-slider').max = 150;
+        document.getElementById('ruler-zoom-label').textContent = 'ლუპა / გადიდება (0–2 სმ)';
+        document.getElementById('ruler-max-label').textContent = '15 სმ (150 მმ)';
+      }
+      if (mm === 100) {
+        rulerHighlightDm = true;
+        document.getElementById('ruler-dm-btn').classList.add('ring-4', 'ring-teal-400', 'bg-teal-200');
+      } else {
+        rulerHighlightDm = false;
+        document.getElementById('ruler-dm-btn').classList.remove('ring-4', 'ring-teal-400', 'bg-teal-200');
+      }
+      rulerValueMm = mm;
+      rulerObjectName = label;
+      document.getElementById('ruler-slider').value = mm;
+      renderRuler();
+    }
+
+    function handleRulerSlider(val) {
+      rulerValueMm = parseInt(val, 10);
+      rulerObjectName = 'გაზომილი მონაკვეთი 📏';
+      rulerHighlightDm = (rulerValueMm === 100 && !rulerZoomed);
+      renderRuler();
+    }
+
+    function renderRuler() {
+      const maxMm = rulerZoomed ? 20 : 150;
+      const svgWidth = 760;
+      const svgHeight = 145;
+      const padLeft = 26;
+      const usableWidth = svgWidth - padLeft * 2;
+      const pxPerMm = usableWidth / maxMm;
+
+      let ticksSvg = '';
+      for (let m = 0; m <= maxMm; m++) {
+        const x = padLeft + m * pxPerMm;
+        const isCm = m % 10 === 0;
+        const isHalfCm = m % 5 === 0 && !isCm;
+        const tickHeight = isCm ? 36 : (isHalfCm ? 24 : 14);
+        const strokeWidth = isCm ? 2.8 : (isHalfCm ? 2 : 1.2);
+        const strokeColor = isCm ? '#0f172a' : '#475569';
+
+        ticksSvg += `<line x1="${x}" y1="48" x2="${x}" y2="${48 + tickHeight}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />`;
+
+        if (isCm) {
+          const cmVal = m / 10;
+          ticksSvg += `<text x="${x}" y="108" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="900">${cmVal}</text>`;
+          if (cmVal === 10) {
+            ticksSvg += `<text x="${x}" y="128" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="900">1 დმ</text>`;
+          }
+        }
+      }
+
+      // Optional bright highlight for 0 to 10 cm (1 dm)
+      let dmOverlaySvg = '';
+      if (rulerHighlightDm && !rulerZoomed) {
+        const dmWidth = 100 * pxPerMm;
+        dmOverlaySvg = `
+          <rect x="${padLeft}" y="48" width="${dmWidth}" height="82" rx="6" fill="#14b8a6" fill-opacity="0.28" stroke="#0d9488" stroke-width="2.5" />
+          <text x="${padLeft + dmWidth / 2}" y="76" text-anchor="middle" fill="#115e59" font-size="14" font-weight="900">1 დეციმეტრი = 10 სმ = 100 მმ</text>
+        `;
+      }
+
+      const barWidth = rulerValueMm * pxPerMm;
+      const endX = padLeft + barWidth;
+
+      const svgHtml = `
+        <svg viewBox="0 0 ${svgWidth} ${svgHeight}" class="w-full min-w-[560px] h-auto select-none">
+          <!-- 0 Alignment Guide Line -->
+          <line x1="${padLeft}" y1="4" x2="${padLeft}" y2="134" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="3 3" />
+          
+          <!-- Measured Object Bar above ruler -->
+          <rect x="${padLeft}" y="12" width="${Math.max(barWidth, 3)}" height="24" rx="6" fill="#38bdf8" />
+          <line x1="${endX}" y1="6" x2="${endX}" y2="96" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3" />
+          <circle cx="${endX}" cy="24" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+
+          <!-- Wooden/Yellow Ruler Body -->
+          <rect x="6" y="48" width="${svgWidth - 12}" height="86" rx="10" fill="#fde68a" stroke="#f59e0b" stroke-width="2.5" />
+          ${dmOverlaySvg}
+          ${ticksSvg}
+        </svg>
+      `;
+
+      document.getElementById('ruler-svg-wrapper').innerHTML = svgHtml;
+      document.getElementById('ruler-obj-badge').textContent = rulerObjectName;
+
+      // Format Readout
+      const cmWhole = Math.floor(rulerValueMm / 10);
+      const mmRem = rulerValueMm % 10;
+      let text = `${rulerValueMm} მმ`;
+      if (rulerValueMm >= 10) {
+        text = mmRem === 0 
+          ? `${cmWhole} სმ = ${rulerValueMm} მმ` 
+          : `${cmWhole} სმ ${mmRem} მმ (${rulerValueMm} მმ)`;
+      }
+      if (rulerValueMm === 100) {
+        text += ' = 1 დმ ⭐';
+      }
+      document.getElementById('ruler-readout').textContent = text;
+    }
+
+
+    // =========================================================================
+    // 4. MODULE 2: QUIZ GAME „რომელი ერთეული შევარჩიო?“
+    // =========================================================================
+    const quizQuestions = [
+      {
+        title: 'ფანქრის სიგრძე',
+        emoji: '✏️',
+        hint: 'სასკოლო ნივთი, რომელიც პენალში ეტევა',
+        correct: 'სმ',
+        explanation: 'ფანქრის სიგრძე დაახლოებით 14–17 სანტიმეტრია. ამიტომ მის გასაზომად სანტიმეტრი (სმ) ყველაზე მოსახერხებელია.'
+      },
+      {
+        title: 'მანძილი თბილისიდან ბათუმამდე',
+        emoji: '🛣️',
+        hint: 'დიდი გზა ორ ქალაქს შორის',
+        correct: 'კმ',
+        explanation: 'ქალაქებს შორის ძალიან დიდი მანძილია (დაახლოებით 370 კმ). სანტიმეტრებით ან მეტრებით გაზომვა მოუხერხებელი იქნებოდა!'
+      },
+      {
+        title: 'ასანთის ღერის სისქე',
+        emoji: '🔥',
+        hint: 'ძალიან თხელი, პატარა ზომა',
+        correct: 'მმ',
+        explanation: 'ასანთის ღერი ძალიან თხელია (დაახლოებით 2 მმ). ასეთი მცირე ზომებისთვის ვიყენებთ მილიმეტრს (მმ).'
+      },
+      {
+        title: 'საკლასო ოთახის სიგრძე',
+        emoji: '🏫',
+        hint: 'ოთახი, სადაც ვსწავლობთ',
+        correct: 'მ',
+        explanation: 'საკლასო ოთახის სიგრძე დაახლოებით 7–8 მეტრია. ოთახების გასაზომად მეტრს (მ) ვიყენებთ.'
+      },
+      {
+        title: 'რვეულის სიგრძე',
+        emoji: '📓',
+        hint: 'დაახლოებით 20 სანტიმეტრი, ანუ 2 ...',
+        correct: 'დმ',
+        explanation: 'რვეულის სიგრძე დაახლოებით 2 დეციმეტრია (20 სმ). დეციმეტრი კარგად ერგება წიგნებისა და რვეულების ზომას.'
+      },
+      {
+        title: 'მონეტის სისქე',
+        emoji: '🪙',
+        hint: '1-ლარიანი მონეტის სისქე',
+        correct: 'მმ',
+        explanation: 'მონეტის სისქე სულ რაღაც 2 მილიმეტრამდეა, ამიტომ მას მილიმეტრებით (მმ) ვზომავთ.'
+      },
+      {
+        title: 'საკლასო კარის სიმაღლე',
+        emoji: '🚪',
+        hint: 'დაახლოებით 2 ...',
+        correct: 'მ',
+        explanation: 'კარის სიმაღლე დაახლოებით 2 მეტრია (200 სმ). ამიტომ მეტრი (მ) საუკეთესო არჩევანია.'
+      },
+      {
+        title: 'მდინარე მტკვრის სიგრძე',
+        emoji: '🌊',
+        hint: 'გრძელი მდინარე, რომელიც ქალაქებს გაივლის',
+        correct: 'კმ',
+        explanation: 'მდინარეები ასობით კილომეტრზე მიედინება, ამიტომ მათ სიგრძეს კილომეტრებით (კმ) ზომავენ.'
+      },
+      {
+        title: 'საშლელის სიგრძე',
+        emoji: '🧽',
+        hint: 'პატარა სასკოლო ნივთი პენალში',
+        correct: 'სმ',
+        explanation: 'საშლელის სიგრძე დაახლოებით 4–5 სანტიმეტრია (სმ).'
+      },
+      {
+        title: 'ფეხბურთის მოედნის სიგრძე',
+        emoji: '⚽',
+        hint: 'სტადიონი, სადაც ფეხბურთს თამაშობენ (დაახლოებით 100 ...)',
+        correct: 'მ',
+        explanation: 'ფეხბურთის მოედნის სიგრძე დაახლოებით 100 მეტრია. სტადიონების ზომას მეტრებით (მ) გამოვსახავთ.'
+      },
+      {
+        title: 'ხელის მტევნის სიგრძე',
+        emoji: '🖐️',
+        hint: 'მაჯიდან შუა თითის წვერამდე (დაახლოებით 1–2 ...)',
+        correct: 'დმ',
+        explanation: 'ბავშვის ხელის მტევანი დაახლოებით 1 დეციმეტრი და რამდენიმე სანტიმეტრია — კარგი მაგალითია დეციმეტრის (დმ) წარმოსადგენად.'
+      },
+      {
+        title: 'ჭიანჭველას სიგრძე',
+        emoji: '🐜',
+        hint: 'პაწაწინა მწერი',
+        correct: 'მმ',
+        explanation: 'ჭიანჭველა სულ რამდენიმე მილიმეტრის (მმ) სიგრძისაა (დაახლოებით 5–8 მმ).'
+      }
+    ];
+
+    let currentQuizIdx = 0;
+    let quizAnswered = false;
+    let quizScore = 0;
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-card-container');
+      const total = quizQuestions.length;
+
+      // Update Header Progress
+      document.getElementById('quiz-counter-badge').textContent = 
+        currentQuizIdx < total ? `კითხვა ${currentQuizIdx + 1} / ${total}` : `დასრულებულია!`;
+      document.getElementById('quiz-progress-bar').style.width = 
+        `${Math.min(((currentQuizIdx) / total) * 100, 100)}%`;
+
+      // Completion Screen
+      if (currentQuizIdx >= total) {
+        document.getElementById('quiz-progress-bar').style.width = '100%';
+        container.innerHTML = `
+          <div class="text-center py-6 space-y-5 animate-bounce-in">
+            <div class="text-7xl animate-float">🏆</div>
+            <h3 class="text-3xl sm:text-4xl font-black text-slate-900">ყოჩაღ! ექსპედიცია წარმატებით დასრულდა!</h3>
+            <p class="text-lg sm:text-xl text-slate-600 font-bold">
+              შენ სწორად უპასუხე <span class="text-emerald-600 font-black text-2xl">${quizScore}</span> კითხვას ${total}-დან!
+            </p>
+            <div class="flex flex-wrap justify-center gap-4 pt-3">
+              <button onclick="resetQuiz()" class="px-6 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-lg transition">
+                🔄 თამაშის გამეორება
+              </button>
+              <button onclick="switchTab(3)" class="px-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-lg shadow-lg transition">
+                🧮 გადასვლა გარდაქმნებზე ➡️
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = quizQuestions[currentQuizIdx];
+      const options = ['მმ', 'სმ', 'დმ', 'მ', 'კმ'];
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-bounce-in">
+          <!-- Object Visual Card -->
+          <div class="bg-gradient-to-b from-sky-50 to-indigo-50/70 border-2 border-indigo-100 rounded-3xl p-6 sm:p-8 text-center">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto bg-white rounded-3xl shadow-md border border-indigo-100 flex items-center justify-center text-6xl sm:text-7xl mb-4 animate-float">
+              ${q.emoji}
+            </div>
+            <h3 class="text-2xl sm:text-4xl font-black text-slate-900">${q.title}</h3>
+            <p class="text-sm sm:text-base text-slate-500 font-bold mt-2">${q.hint}</p>
+          </div>
+
+          <!-- 5 Unit Option Buttons -->
+          <div>
+            <p class="text-center text-sm font-extrabold text-slate-500 uppercase tracking-wider mb-3">აირჩიე შესაბამისი საზომი ერთეული:</p>
+            <div class="grid grid-cols-5 gap-2 sm:gap-4" id="quiz-options-grid">
+              ${options.map(opt => `
+                <button onclick="handleQuizAnswer('${opt}', this)" 
+                  class="quiz-opt-btn py-4 sm:py-5 rounded-2xl bg-white hover:bg-indigo-50 border-3 border-2 border-slate-300 hover:border-indigo-500 font-black text-xl sm:text-3xl text-slate-800 shadow-sm transition transform active:scale-95">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Explanation Box (Hidden until answered) -->
+          <div id="quiz-explanation-box" class="hidden rounded-2xl p-5 border-2 transition-all"></div>
+        </div>
+      `;
+    }
+
+    function handleQuizAnswer(selected, btnEl) {
+      if (quizAnswered) return;
+      const q = quizQuestions[currentQuizIdx];
+      const isCorrect = selected === q.correct;
+      const expBox = document.getElementById('quiz-explanation-box');
+
+      if (isCorrect) {
+        quizAnswered = true;
+        quizScore++;
+        addStars(1);
+        playSuccessSound();
+
+        // Highlight all buttons appropriately
+        document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+          b.disabled = true;
+          if (b.textContent.trim() === q.correct) {
+            b.className = 'quiz-opt-btn py-4 sm:py-5 rounded-2xl bg-emerald-500 border-2 border-emerald-600 font-black text-xl sm:text-3xl text-white shadow-lg scale-105';
+          } else {
+            b.classList.add('opacity-40');
+          }
+        });
+
+        expBox.className = 'rounded-2xl p-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-950 animate-bounce-in';
+        expBox.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="font-black text-lg sm:text-xl text-emerald-700 flex items-center gap-2">
+                <span>✅ სწორია! (+1 ⭐)</span>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-slate-800"><span class="underline">დასაბუთება:</span> ${q.explanation}</p>
+            </div>
+            <button onclick="nextQuizQuestion()" class="shrink-0 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base sm:text-lg shadow-md transition">
+              შემდეგი კითხვა ➡️
+            </button>
+          </div>
+        `;
+      } else {
+        playErrorSound();
+        btnEl.classList.remove('bg-white', 'border-slate-300');
+        btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-800', 'animate-shake');
+        btnEl.disabled = true;
+
+        expBox.className = 'rounded-2xl p-4 border-2 bg-rose-50 border-rose-300 text-rose-900 animate-bounce-in';
+        expBox.innerHTML = `
+          <p class="font-extrabold text-sm sm:text-base">❌ დაფიქრდი! <strong>${selected}</strong> ამ ზომისთვის ნაკლებად მოსახერხებელია. სცადე სხვა ერთეული!</p>
+        `;
+      }
+    }
+
+    function nextQuizQuestion() {
+      playClickSound();
+      currentQuizIdx++;
+      quizAnswered = false;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      playClickSound();
+      currentQuizIdx = 0;
+      quizAnswered = false;
+      quizScore = 0;
+      renderQuiz();
+    }
+
+
+    // =========================================================================
+    // 5. MODULE 3: CONVERSION TRAINER (გარდაქმნების ტრენაჟორი)
+    // =========================================================================
+    const presetLevel1 = [
+      { left: '3 მ', unit: 'სმ', answer: 300, step: 'რადგან 1 მ = 100 სმ, ამიტომ 3 × 100 = 300 სმ.' },
+      { left: '7 სმ', unit: 'მმ', answer: 70, step: 'რადგან 1 სმ = 10 მმ, ამიტომ 7 × 10 = 70 მმ.' },
+      { left: '4 კმ', unit: 'მ', answer: 4000, step: 'რადგან 1 კმ = 1000 მ, ამიტომ 4 × 1000 = 4000 მ.' },
+      { left: '250 სმ', unit: 'დმ', answer: 25, step: 'რადგან 10 სმ = 1 დმ, 250 სმ გავყოთ 10-ზე = 25 დმ.' },
+      { left: '6 დმ', unit: 'სმ', answer: 60, step: 'რადგან 1 დმ = 10 სმ, ამიტომ 6 × 10 = 60 სმ.' },
+      { left: '500 სმ', unit: 'მ', answer: 5, step: 'რადგან 100 სმ = 1 მ, 500 სმ გავყოთ 100-ზე = 5 მ.' }
+    ];
+
+    const presetLevel2 = [
+      { left: '2 მ 35 სმ', unit: 'სმ', answer: 235, step: '2 მ = 200 სმ; 200 სმ + 35 სმ = 235 სმ.' },
+      { left: '5 კმ 80 მ', unit: 'მ', answer: 5080, step: '5 კმ = 5000 მ; 5000 მ + 80 მ = 5080 მ.' },
+      { left: '3 დმ 4 სმ', unit: 'სმ', answer: 34, step: '3 დმ = 30 სმ; 30 სმ + 4 სმ = 34 სმ.' },
+      { left: '4 სმ 6 მმ', unit: 'მმ', answer: 46, step: '4 სმ = 40 მმ; 40 მმ + 6 მმ = 46 მმ.' },
+      { left: '1 მ 8 სმ', unit: 'სმ', answer: 108, step: '1 მ = 100 სმ; 100 სმ + 8 სმ = 108 სმ.' },
+      { left: '3 კმ 450 მ', unit: 'მ', answer: 3450, step: '3 კმ = 3000 მ; 3000 მ + 450 მ = 3450 მ.' }
+    ];
+
+    let trainerLevel = 1;
+    let level1Idx = 0;
+    let level2Idx = 0;
+    let currentProblem = null;
+    let trainerSolvedCurrent = false;
+    let trainerCorrectCount = 0;
+
+    function generateRandomLevel1() {
+      const types = [
+        () => {
+          const n = Math.floor(Math.random() * 9) + 2;
+          return { left: `${n} მ`, unit: 'სმ', answer: n * 100, step: `1 მ = 100 სმ → ${n} × 100 = ${n * 100} სმ.` };
+        },
+        () => {
+          const n = Math.floor(Math.random() * 14) + 2;
+          return { left: `${n} სმ`, unit: 'მმ', answer: n * 10, step: `1 სმ = 10 მმ → ${n} × 10 = ${n * 10} მმ.` };
+        },
+        () => {
+          const n = Math.floor(Math.random() * 8) + 2;
+          return { left: `${n} კმ`, unit: 'მ', answer: n * 1000, step: `1 კმ = 1000 მ → ${n} × 1000 = ${n * 1000} მ.` };
+        },
+        () => {
+          const n = (Math.floor(Math.random() * 29) + 11) * 10;
+          return { left: `${n} სმ`, unit: 'დმ', answer: n / 10, step: `10 სმ = 1 დმ → ${n} ÷ 10 = ${n / 10} დმ.` };
+        },
+        () => {
+          const n = Math.floor(Math.random() * 15) + 2;
+          return { left: `${n} დმ`, unit: 'სმ', answer: n * 10, step: `1 დმ = 10 სმ → ${n} × 10 = ${n * 10} სმ.` };
+        }
+      ];
+      return types[Math.floor(Math.random() * types.length)]();
+    }
+
+    function generateRandomLevel2() {
+      const types = [
+        () => {
+          const m = Math.floor(Math.random() * 7) + 1;
+          const cm = Math.floor(Math.random() * 89) + 5;
+          return {
+            left: `${m} მ ${cm} სმ`,
+            unit: 'სმ',
+            answer: m * 100 + cm,
+            step: `${m} მ = ${m * 100} სმ; ${m * 100} + ${cm} = ${m * 100 + cm} სმ.`
+          };
+        },
+        () => {
+          const km = Math.floor(Math.random() * 7) + 1;
+          const m = (Math.floor(Math.random() * 85) + 5) * 10;
+          return {
+            left: `${km} კმ ${m} მ`,
+            unit: 'მ',
+            answer: km * 1000 + m,
+            step: `${km} კმ = ${km * 1000} მ; ${km * 1000} + ${m} = ${km * 1000 + m} მ.`
+          };
+        },
+        () => {
+          const dm = Math.floor(Math.random() * 8) + 1;
+          const cm = Math.floor(Math.random() * 9) + 1;
+          return {
+            left: `${dm} დმ ${cm} სმ`,
+            unit: 'სმ',
+            answer: dm * 10 + cm,
+            step: `${dm} დმ = ${dm * 10} სმ; ${dm * 10} + ${cm} = ${dm * 10 + cm} სმ.`
+          };
+        },
+        () => {
+          const cm = Math.floor(Math.random() * 12) + 1;
+          const mm = Math.floor(Math.random() * 9) + 1;
+          return {
+            left: `${cm} სმ ${mm} მმ`,
+            unit: 'მმ',
+            answer: cm * 10 + mm,
+            step: `${cm} სმ = ${cm * 10} მმ; ${cm * 10} + ${mm} = ${cm * 10 + mm} მმ.`
+          };
+        }
+      ];
+      return types[Math.floor(Math.random() * types.length)]();
+    }
+
+    function setTrainerLevel(lvl) {
+      playClickSound();
+      trainerLevel = lvl;
+      document.getElementById('lvl-btn-1').className = lvl === 1
+        ? 'flex-1 sm:flex-initial px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-indigo-600 text-white shadow transition'
+        : 'flex-1 sm:flex-initial px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-700 hover:text-indigo-700 transition';
+      document.getElementById('lvl-btn-2').className = lvl === 2
+        ? 'flex-1 sm:flex-initial px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-indigo-600 text-white shadow transition'
+        : 'flex-1 sm:flex-initial px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-slate-700 hover:text-indigo-700 transition';
+      
+      loadTrainerProblem();
+    }
+
+    function loadTrainerProblem() {
+      trainerSolvedCurrent = false;
+      let label = '';
+
+      if (trainerLevel === 1) {
+        if (level1Idx < presetLevel1.length) {
+          currentProblem = presetLevel1[level1Idx];
+          label = `საკლასო მაგალითი #${level1Idx + 1}`;
+        } else {
+          currentProblem = generateRandomLevel1();
+          label = `დამატებითი სავარჯიშო #${level1Idx + 1}`;
+        }
+      } else {
+        if (level2Idx < presetLevel2.length) {
+          currentProblem = presetLevel2[level2Idx];
+          label = `შედგენილი მაგალითი #${level2Idx + 1}`;
+        } else {
+          currentProblem = generateRandomLevel2();
+          label = `დამატებითი სავარჯიშო #${level2Idx + 1}`;
+        }
+      }
+
+      document.getElementById('trainer-badge').textContent = label;
+      document.getElementById('trainer-question-left').textContent = currentProblem.left;
+      document.getElementById('trainer-question-unit').textContent = currentProblem.unit;
+
+      const input = document.getElementById('trainer-input');
+      input.value = '';
+      input.className = 'w-36 sm:w-44 text-center py-3 px-4 rounded-2xl border-4 border-indigo-400 focus:border-indigo-600 focus:outline-none bg-white text-indigo-950 font-black text-3xl sm:text-4xl shadow-inner';
+      
+      const fb = document.getElementById('trainer-feedback');
+      fb.classList.add('hidden');
+    }
+
+    function nextTrainerProblem() {
+      playClickSound();
+      if (trainerLevel === 1) level1Idx++;
+      else level2Idx++;
+      loadTrainerProblem();
+    }
+
+    function checkTrainerAnswer() {
+      const input = document.getElementById('trainer-input');
+      const val = parseInt(input.value, 10);
+      const fb = document.getElementById('trainer-feedback');
+
+      if (isNaN(val)) {
+        playErrorSound();
+        input.classList.add('animate-shake', 'border-amber-500');
+        setTimeout(() => input.classList.remove('animate-shake'), 400);
+        return;
+      }
+
+      if (val === currentProblem.answer) {
+        playSuccessSound();
+        if (!trainerSolvedCurrent) {
+          trainerSolvedCurrent = true;
+          trainerCorrectCount++;
+          addStars(2);
+          document.getElementById('trainer-streak').textContent = `სწორი პასუხები: ${trainerCorrectCount}`;
+        }
+
+        input.className = 'w-36 sm:w-44 text-center py-3 px-4 rounded-2xl border-4 border-emerald-500 bg-emerald-50 text-emerald-900 font-black text-3xl sm:text-4xl shadow-inner';
+        fb.className = 'rounded-2xl p-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-950 animate-bounce-in';
+        fb.innerHTML = `
+          <div class="font-black text-lg sm:text-xl text-emerald-700 mb-1">🎉 შესანიშნავია! სწორია! (+2 ⭐)</div>
+          <p class="text-sm sm:text-base font-bold text-slate-800"><span class="underline">ახსნა:</span> ${currentProblem.step}</p>
+        `;
+      } else {
+        playErrorSound();
+        input.className = 'w-36 sm:w-44 text-center py-3 px-4 rounded-2xl border-4 border-rose-500 bg-rose-50 text-rose-900 font-black text-3xl sm:text-4xl shadow-inner animate-shake';
+        setTimeout(() => input.classList.remove('animate-shake'), 400);
+
+        fb.className = 'rounded-2xl p-5 border-2 bg-rose-50 border-rose-300 text-rose-950 animate-bounce-in';
+        fb.innerHTML = `
+          <div class="font-black text-lg text-rose-700 mb-1">❌ არ არის სწორი, სცადე კიდევ ერთხელ!</div>
+          <p class="text-sm sm:text-base font-bold text-slate-800"><span class="underline">მინიშნება:</span> ${currentProblem.step.split(';')[0]}...</p>
+        `;
+      }
+    }
+
+    function toggleFormulaBoard() {
+      playClickSound();
+      const board = document.getElementById('formula-board');
+      board.classList.toggle('hidden');
+    }
+
+    // Touchscreen Numpad Helpers
+    function appendDigit(d) {
+      playClickSound();
+      const input = document.getElementById('trainer-input');
+      if (input.value.length < 7) {
+        input.value += d;
+      }
+    }
+
+    function clearTrainerInput() {
+      playClickSound();
+      document.getElementById('trainer-input').value = '';
+    }
+
+    function backspaceTrainerInput() {
+      playClickSound();
+      const input = document.getElementById('trainer-input');
+      input.value = input.value.slice(0, -1);
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderUnitCards();
+      renderRuler();
+      renderQuiz();
+      loadTrainerProblem();
+    });
+  </script>
+</body>
+</html>
