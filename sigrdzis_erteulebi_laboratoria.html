@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>სიგრძის ერთეულები — მათემატიკის ლაბორატორია</title>
+<style>
+:root{--blue:#1769aa;--blue2:#eaf4fc;--ink:#183247;--muted:#617487;--line:#d9e5ee;--orange:#f28b36;--green:#16865b;--red:#c44b4b;--bg:#f4f8fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Georgian",sans-serif}
+header{background:linear-gradient(115deg,#145b96,#2489bd);color:white;padding:22px max(22px,calc((100% - 1120px)/2));}
+header small{opacity:.85;letter-spacing:.08em}header h1{margin:8px 0;font-size:clamp(25px,4vw,38px)}header p{margin:0;opacity:.9}
+.wrap{max-width:1120px;margin:22px auto;padding:0 18px}
+.top{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #1832470a}
+h2{font-size:21px;margin:0 0 12px}h3{margin:0 0 8px;font-size:18px}
+.muted{color:var(--muted);line-height:1.6}.teams{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.team{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fbfdff}
+.team strong{display:block;font-size:14px}.score{font-size:24px;color:var(--blue);font-weight:800;margin-top:5px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+nav button,.btn{border:0;border-radius:10px;padding:11px 15px;background:#e5eef6;color:#204b6b;font-weight:700;cursor:pointer}
+nav button.active,.btn.primary{background:var(--blue);color:white}
+.btn.orange{background:var(--orange);color:white}.btn.green{background:var(--green);color:white}.btn:disabled{opacity:.45;cursor:not-allowed}
+main{display:grid;grid-template-columns:1fr 285px;gap:16px;align-items:start}
+.content{min-height:440px}.side{position:sticky;top:12px}
+.section{display:none}.section.active{display:block}
+.kicker{color:var(--blue);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.unit-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:14px 0}
+.unit{padding:14px 8px;border-radius:12px;background:var(--blue2);text-align:center;border:1px solid #d2e8f7}
+.unit b{font-size:23px;display:block;color:var(--blue)}.unit span{font-size:13px}
+.rule{background:#fff7ed;border-left:5px solid var(--orange);padding:13px 15px;border-radius:8px;margin:12px 0;line-height:1.65}
+.example{background:#f1f8f4;border:1px solid #d4eadc;border-radius:12px;padding:14px;margin:12px 0}
+.steps{padding-left:22px;line-height:1.9}.question{font-size:20px;font-weight:700;line-height:1.5;margin:16px 0}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.answer{background:white;border:1.5px solid var(--line);border-radius:11px;padding:13px;text-align:left;cursor:pointer;font-size:16px;color:var(--ink)}
+.answer:hover{border-color:var(--blue);background:#f5faff}
+.answer.correct{border-color:var(--green);background:#eaf8f1}.answer.wrong{border-color:var(--red);background:#fff0f0}
+input[type=text],input[type=number]{padding:11px;border:1px solid var(--line);border-radius:9px;font-size:16px;max-width:180px}
+.feedback{padding:14px;border-radius:11px;margin:14px 0;line-height:1.6;display:none}.feedback.show{display:block}.feedback.good{background:#eaf8f1;border:1px solid #c6e8d5}.feedback.hint{background:#fff7ed;border:1px solid #f6d8b8}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.progress{height:8px;background:#e8eef3;border-radius:9px;overflow:hidden;margin:10px 0 16px}.progress span{display:block;height:100%;background:var(--blue);width:0}
+table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{background:#f1f6fa}
+.measure-ruler{margin:18px 0;padding:18px;background:#fff8db;border-radius:12px;border:1px solid #f1df9c}
+.ruler{height:48px;background:repeating-linear-gradient(90deg,#293b48 0 1px,transparent 1px 10px),#ffdf57;border:1px solid #c5a92e;border-radius:5px;position:relative}
+.ruler:after{content:"0     1     2     3     4     5     6     7     8     9     10 სმ";position:absolute;left:4px;top:26px;font-size:11px;letter-spacing:4px}
+footer{text-align:center;color:var(--muted);padding:28px;font-size:13px}
+@media(max-width:800px){.top,main{grid-template-columns:1fr}.side{position:static}.teams{grid-template-columns:repeat(3,1fr)}.unit-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.answers{grid-template-columns:1fr}.teams{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><small>IV კლასი · მათემატიკა</small><h1>სიგრძის ერთეულები</h1><p>მათემატიკის ლაბორატორია — ვსწავლობთ, ვზომავთ და ვამოწმებთ ცოდნას</p></header>
+<div class="wrap">
+ <div class="top">
+  <section class="panel"><h2>გუნდების ანგარიში</h2><div class="teams" id="teams"></div><p class="muted">აირჩიე გუნდი, რომელიც ამჟამად ასრულებს დავალებას.</p><select id="teamSelect" aria-label="აირჩიე გუნდი"></select></section>
+  <section class="panel"><h2>გაკვეთილის ընթացი</h2><div class="kicker" id="stageName">ეტაპი 1 · თეორია</div><div class="progress"><span id="progress"></span></div><p class="muted" id="stageDesc">შეისწავლე სიგრძის ერთეულები და მათი ურთიერთკავშირი.</p><button class="btn primary" onclick="nextStage()">შემდეგი ეტაპი →</button></section>
+ </div>
+ <nav id="nav">
+  <button class="active" data-page="theory">1. თეორია</button><button data-page="examples">2. მაგალითები</button><button data-page="practice">3. სავარჯიშოები</button><button data-page="textbook">4. სახელმძღვანელო</button><button data-page="results">5. შეჯამება</button>
+ </nav>
+ <main>
+  <section class="panel content">
+   <div class="section active" id="theory">
+    <div class="kicker">ეტაპი 1 · აღმოაჩინე</div><h2>რა არის სიგრძე?</h2>
+    <p class="muted">სიგრძე გვიჩვენებს, რამდენად გრძელია საგანი ან რა მანძილია ორ ადგილს შორის. სიგრძის გასაზომად ვიყენებთ საზომ ხელსაწყოებსა და საზომ ერთეულებს.</p>
+    <h3>რით ვზომავთ?</h3><ul class="steps"><li><b>სახაზავი</b> — პატარა საგნების გასაზომად.</li><li><b>საზომი ლენტი</b> — სხეულის ან დიდი საგნების გასაზომად.</li><li><b>საზომი მეტრი</b> — უფრო დიდი სიგრძეების გასაზომად.</li></ul>
+    <h3>სიგრძის ძირითადი ერთეულები</h3>
+    <div class="unit-grid"><div class="unit"><b>კმ</b><span>კილომეტრი</span></div><div class="unit"><b>მ</b><span>მეტრი</span></div><div class="unit"><b>დმ</b><span>დეციმეტრი</span></div><div class="unit"><b>სმ</b><span>სანტიმეტრი</span></div><div class="unit"><b>მმ</b><span>მილიმეტრი</span></div></div>
+    <div class="rule"><b>დაიმახსოვრე:</b><br>1 კმ = 1000 მ<br>1 მ = 10 დმ = 100 სმ = 1000 მმ<br>1 დმ = 10 სმ<br>1 სმ = 10 მმ</div>
+    <h3>რომელი ერთეული შევარჩიოთ?</h3><p class="muted">ფანქრის სიგრძე შეიძლება გავზომოთ სანტიმეტრებში; საკლასო ოთახის სიგრძე — მეტრებში; ორ ქალაქს შორის მანძილი — კილომეტრებში.</p>
+    <div class="example"><b>როგორ გადავიყვანოთ მეტრი სანტიმეტრებში?</b><ol class="steps"><li>ვიცით, რომ 1 მ = 100 სმ.</li><li>თუ გვაქვს 3 მ, მაშინ 3 × 100 = 300.</li><li>პასუხი: 3 მ = 300 სმ.</li></ol></div>
+   </div>
+   <div class="section" id="examples">
+    <div class="kicker">ეტაპი 2 · ერთად გავარჩიოთ</div><h2>ერთეულების გარდაქმნა ნაბიჯ-ნაბიჯ</h2>
+    <h3>მაგალითი 1. 4 მ = ? სმ</h3><div class="example">1 მ = 100 სმ<br>4 × 100 = 400<br><b>პასუხი: 4 მ = 400 სმ</b></div>
+    <h3>მაგალითი 2. 250 სმ = ? მ და სმ</h3><div class="example">200 სმ = 2 მ; დარჩა 50 სმ.<br><b>პასუხი: 250 სმ = 2 მ 50 სმ</b></div>
+    <h3>მაგალითი 3. 2 კმ 700 მ = ? მ</h3><div class="example">2 კმ = 2000 მ<br>2000 მ + 700 მ = 2700 მ<br><b>პასუხი: 2700 მ</b></div>
+    <div class="rule">დიდი ერთეულიდან უფრო პატარაში გადასვლისას, ჩვეულებრივ, ვამრავლებთ. პატარა ერთეულიდან დიდში გადასვლისას — ვყოფთ. ყოველთვის შეამოწმე, რამდენი პატარა ერთეული ეტევა დიდ ერთეულში.</div>
+   </div>
+   <div class="section" id="practice">
+    <div class="kicker">ეტაპი 3 · გუნდური გამოწვევა</div><h2>შეამოწმე შენი ცოდნა</h2>
+    <p class="muted">მიმდინარე გუნდი: <b id="currentTeam">გუნდი 1</b>. აირჩიე პასუხი. სწორი პასუხის შემდეგ შეგიძლია დაასაბუთო და მასწავლებელს ბონუსი მოგთხოვო.</p>
+    <div class="progress"><span id="qProgress"></span></div><div class="muted" id="qCount"></div>
+    <div class="question" id="question"></div><div id="answers" class="answers"></div>
+    <div id="feedback" class="feedback"></div>
+    <div class="actions"><button class="btn orange" id="bonusBtn" onclick="awardBonus()" disabled>+1 ბონუსი ახსნისთვის</button><button class="btn primary" id="nextQ" onclick="nextQuestion()" disabled>შემდეგი დავალება →</button></div>
+   </div>
+   <div class="section" id="textbook">
+    <div class="kicker">ეტაპი 4 · სახელმძღვანელოს დავალებები</div><h2>ვიმუშაოთ წიგნის მაგალითებზე</h2>
+    <p class="muted">ქვემოთ შეტანილია ფოტოზე მოცემული სავარჯიშოების ტექსტური შინაარსი.</p>
+    <div class="example"><b>დავალება 1.</b><p>გამოსახე კილომეტრებში და მეტრებში:</p><ul><li>ა) 35 750 მ</li><li>ბ) 5 025 მ</li></ul><p><b>ამოხსნა:</b> 35 750 მ = 35 კმ 750 მ; 5 025 მ = 5 კმ 25 მ.</p></div>
+    <div class="example"><b>დავალება 2.</b><p>ჩასვი გამოტოვებული რიცხვები:</p><ul><li>ა) 2 კმ 700 მ = ___ მ</li><li>ბ) 51 კმ 10 მ = ___ მ</li><li>გ) 6 კმ 7 მ = ___ მ</li></ul><button class="btn" onclick="document.getElementById('bookAnswers').hidden=!document.getElementById('bookAnswers').hidden">პასუხების ნახვა</button><p id="bookAnswers" hidden><b>პასუხები:</b> 2700 მ; 51010 მ; 6007 მ.</p></div>
+    <div class="example"><b>დავალება 3.</b><p>გაიხსენე კავშირები: 1 კმ = 1000 მ; 1 მ = 10 დმ; 1 დმ = 10 სმ; 1 სმ = 10 მმ. შეადგინე თითოეულზე საკუთარი მაგალითი.</p></div>
+    <p class="muted">შენიშვნა: ფოტოზე სრულად იკითხება ზემოთ გადმოტანილი მაგალითები; სხვა დავალებები არ არის დამატებული ან გამოგონილი.</p>
+   </div>
+   <div class="section" id="results">
+    <div class="kicker">ეტაპი 5 · შეჯამება</div><h2>გუნდების საბოლოო შედეგები</h2><p class="muted">შეაფასეთ, რომელი ერთეულები დაიმახსოვრეთ და როგორ იყენებთ მათ ყოველდღიურ ცხოვრებაში.</p>
+    <table><thead><tr><th>ადგილი</th><th>გუნდი</th><th>ქულა</th></tr></thead><tbody id="ranking"></tbody></table>
+    <div class="rule" id="winner">შედეგები გამოჩნდება გუნდების ქულების მიხედვით.</div>
+    <button class="btn primary" onclick="resetAll()">ახალი თამაშის დაწყება / ქულების განულება</button>
+   </div>
+  </section>
+  <aside class="panel side"><h2>მასწავლებლის მინიშნებები</h2><p class="muted">• აირჩიე გუნდი ჩამოსაშლელი სიიდან.<br>• მოსწავლე პასუხობს დაფასთან.<br>• სწორი პასუხისას ქულა ავტომატურად დაემატება.<br>• ახსნის მოსმენის შემდეგ მასწავლებელი გასცემს ბონუსს.<br>• გამოიყენე „შემდეგი დავალება“ გადასასვლელად.</p><hr style="border:0;border-top:1px solid var(--line)"><h3>საზომი სახაზავი</h3><div class="measure-ruler"><div class="ruler"></div><small>სანტიმეტრისა და მილიმეტრის დანაყოფები</small></div><p class="muted">გაზომვისას სახაზავის ნულოვანი დანაყოფი საგნის დასაწყისს უნდა გაუსწორდეს.</p></aside>
+ </main>
+</div><footer>სიგრძის ერთეულები · IV კლასი · მათემატიკის ლაბორატორია</footer>
+<script>
+const names=["გუნდი 1","გუნდი 2","გუნდი 3","გუნდი 4","გუნდი 5"];
+let scores=[0,0,0,0,0],current=0,qIndex=0,answered=false,bonusGiven=false;
+const qs=[
+{q:"რამდენი მეტრია 1 კილომეტრში?",a:["10 მ","100 მ","1000 მ","10 000 მ"],c:2,e:"1 კმ = 1000 მ. კილომეტრი მეტრზე დიდი ერთეულია."},
+{q:"რამდენი სანტიმეტრია 3 მეტრში?",a:["30 სმ","300 სმ","3000 სმ","3 სმ"],c:1,e:"1 მ = 100 სმ, ამიტომ 3 × 100 = 300 სმ."},
+{q:"რომელი ერთეულია ყველაზე პატარა?",a:["კმ","მ","სმ","მმ"],c:3,e:"მილიმეტრი მოცემულ ერთეულებს შორის ყველაზე პატარაა."},
+{q:"1 დმ რამდენი სანტიმეტრია?",a:["1 სმ","10 სმ","100 სმ","1000 სმ"],c:1,e:"1 დმ = 10 სმ."},
+{q:"შეუსაბამე: 1 სმ = ?",a:["10 მმ","10 დმ","100 მ","1000 მმ"],c:0,e:"ერთ სანტიმეტრში 10 მილიმეტრია."},
+{q:"2 კმ 700 მ რამდენი მეტრია?",a:["270 მ","2070 მ","2700 მ","27000 მ"],c:2,e:"2 კმ = 2000 მ; 2000 + 700 = 2700 მ."},
+{q:"51 კმ 10 მ რამდენი მეტრია?",a:["5010 მ","51010 მ","5110 მ","5100 მ"],c:1,e:"51 კმ = 51000 მ; 51000 + 10 = 51010 მ."},
+{q:"6 კმ 7 მ რამდენი მეტრია?",a:["607 მ","6007 მ","6700 მ","60070 მ"],c:1,e:"6 კმ = 6000 მ; 6000 + 7 = 6007 მ."},
+{q:"35 750 მ როგორ ჩაიწერება კილომეტრებში და მეტრებში?",a:["3 კმ 750 მ","35 კმ 75 მ","35 კმ 750 მ","357 კმ 50 მ"],c:2,e:"1000 მ = 1 კმ. 35 750 მ = 35 კმ და დარჩენილი 750 მ."},
+{q:"5 025 მ როგორ ჩაიწერება კილომეტრებში და მეტრებში?",a:["5 კმ 25 მ","50 კმ 25 მ","5 კმ 250 მ","502 კმ 5 მ"],c:0,e:"5000 მ = 5 კმ; დარჩა 25 მ. პასუხია 5 კმ 25 მ."},
+{q:"რომელი ხელსაწყო გამოგადგება ფანქრის გასაზომად?",a:["თერმომეტრი","სახაზავი","საათი","სასწორი"],c:1,e:"ფანქრის სიგრძის გასაზომად სახაზავი გამოგადგება."},
+{q:"ქალაქებს შორის მანძილის გამოსახატად რომელი ერთეულია ყველაზე შესაფერისი?",a:["მმ","სმ","დმ","კმ"],c:3,e:"დიდ მანძილებს, მაგალითად ქალაქებს შორის მანძილს, კილომეტრებით გამოვსახავთ."}
+];
+function renderTeams(){document.getElementById("teams").innerHTML=names.map((n,i)=>`<div class="team"><strong>${n}</strong><div class="score">${scores[i]}</div><small>ქულა</small></div>`).join("");document.getElementById("teamSelect").innerHTML=names.map((n,i)=>`<option value="${i}">${n}</option>`).join("");document.getElementById("teamSelect").value=current;document.getElementById("currentTeam").textContent=names[current]}
+document.getElementById("teamSelect").addEventListener("change",e=>{current=+e.target.value;renderTeams()});
+function showPage(id){document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function renderQ(){let q=qs[qIndex];answered=false;bonusGiven=false;document.getElementById("question").textContent=q.q;document.getElementById("qCount").textContent=`დავალება ${qIndex+1} / ${qs.length}`;document.getElementById("qProgress").style.width=((qIndex)/qs.length*100)+"%";document.getElementById("feedback").className="feedback";document.getElementById("feedback").textContent="";document.getElementById("nextQ").disabled=true;document.getElementById("bonusBtn").disabled=true;document.getElementById("answers").innerHTML=q.a.map((a,i)=>`<button class="answer" onclick="checkAnswer(${i},this)">${String.fromCharCode(ა.charCodeAt(0)+i)}) ${a}</button>`).join("")}
+function checkAnswer(i,el){if(answered)return;answered=true;let q=qs[qIndex],ok=i===q.c;document.querySelectorAll(".answer").forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add("correct")});let f=document.getElementById("feedback");f.className="feedback show "+(ok?"good":"hint");if(ok){scores[current]+=1;f.innerHTML="სწორია! +1 ქულა.<br><b>რატომ?</b> "+q.e;document.getElementById("bonusBtn").disabled=false}else{el.classList.add("wrong");f.innerHTML="კარგი მცდელობა! მოდი, გავარჩიოთ.<br><b>სწორი პასუხი:</b> "+q.a[q.c]+".<br><b>ახსნა:</b> "+q.e}renderTeams();document.getElementById("nextQ").disabled=false}
+function awardBonus(){if(bonusGiven)return;scores[current]+=1;bonusGiven=true;document.getElementById("bonusBtn").disabled=true;document.getElementById("feedback").innerHTML+="<br><b>ბონუსი მინიჭებულია: +1 ქულა ახსნისთვის.</b>";renderTeams()}
+function nextQuestion(){if(qIndex<qs.length-1){qIndex++;renderQ()}else{document.getElementById("question").textContent="ყველა სავარჯიშო დასრულებულია! გადადი შეჯამებაზე.";document.getElementById("answers").innerHTML="";document.getElementById("feedback").className="feedback";document.getElementById("nextQ").disabled=true;document.getElementById("bonusBtn").disabled=true}}
+function nextStage(){let pages=["theory","examples","practice","textbook","results"],active=document.querySelector(".section.active").id,i=pages.indexOf(active);let next=pages[Math.min(i+1,pages.length-1)];showPage(next);document.getElementById("progress").style.width=(pages.indexOf(next)/(pages.length-1)*100)+"%";document.getElementById("stageName").textContent=`ეტაპი ${pages.indexOf(next)+1} · ${["თეორია","მაგალითები","სავარჯიშოები","სახელმძღვანელო","შეჯამება"][pages.indexOf(next)]}`;document.getElementById("stageDesc").textContent=["შეისწავლე სიგრძის ერთეულები და მათი ურთიერთკავშირი.","გაიაზრე გარდაქმნის მაგალითები.","შეამოწმე ცოდნა გუნდურ გამოწვევაში.","ამოხსენი სახელმძღვანელოს სავარჯიშოები.","ნახე გუნდების საბოლოო შედეგები."][pages.indexOf(next)];if(next==="results")renderResults()}
+function renderResults(){let sorted=scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);document.getElementById("ranking").innerHTML=sorted.map((x,i)=>`<tr><td>${i+1}</td><td>${names[x.i]}</td><td><b>${x.s}</b></td></tr>`).join("");document.getElementById("winner").textContent=sorted[0].s===0?"ჯერ ქულები არ დაგროვილა.":`გილოცავთ! ლიდერია ${names[sorted[0].i]} — ${sorted[0].s} ქულით.`}
+function resetAll(){if(!confirm("ნამდვილად გსურს ქულების განულება და ახალი თამაშის დაწყება?"))return;scores=[0,0,0,0,0];current=0;qIndex=0;renderTeams();renderQ();showPage("theory");document.getElementById("progress").style.width="0%"}
+renderTeams();renderQ();
+</script>
+</body></html>
